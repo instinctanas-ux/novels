@@ -15,7 +15,8 @@ jobs:
           for f in [0-9]*-*; do
             [ -e "$f" ] || continue
             new="${f#*-}"
-            if [ ! -e "$new" ]; then git mv "$f" "$new"; changed=1; fi
+            git mv -f "$f" "$new"
+            changed=1
           done
           if [ "$changed" = "1" ]; then
             git commit -m "Normalize filenames"
