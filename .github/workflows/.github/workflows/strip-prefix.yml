@@ -1,0 +1,23 @@
+name: normalize-filenames
+on: push
+permissions:
+  contents: write
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Strip numeric prefixes from uploaded file names
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          changed=0
+          for f in [0-9]*-*; do
+            [ -e "$f" ] || continue
+            new="${f#*-}"
+            if [ ! -e "$new" ]; then git mv "$f" "$new"; changed=1; fi
+          done
+          if [ "$changed" = "1" ]; then
+            git commit -m "Normalize filenames"
+            git push
+          fi
