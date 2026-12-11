@@ -251,6 +251,7 @@ async function viewBook(slug) {
 
 let scrollHandler = null;
 async function viewRead(slug, chIndex) {
+  await getCatalog();
   const book = bySlug(slug);
   if (!book) return viewMissing();
   app.innerHTML = `<div class="wrap"><div class="loading">Opening the book…</div></div>`;
