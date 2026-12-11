@@ -394,6 +394,7 @@ async function route() {
   const tools = $("#tools"); if (tools) tools.classList.remove("open");
   window.scrollTo(0, 0);
   const page = parts[0] || "home";
+  document.body.classList.toggle("reading", page === "read");
   try {
     if (page === "home") await viewHome();
     else if (page === "browse") await viewBrowse(params);

@@ -172,3 +172,7 @@ img,svg{display:block}
   .reader .body p{text-align:left}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* reader takes over the screen: hide site chrome */
+body.reading .topbar,body.reading .site-foot{display:none}
+body.reading .reader-bar{top:0}
