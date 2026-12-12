@@ -72,29 +72,10 @@ function wrapTitle(t, max) {
   if (cur) lines.push(cur.trim());
   return lines.slice(0, 5);
 }
-function coverSVG(book, small) {
-  const p = PALETTES[hash(book.slug) % PALETTES.length];
-  const lines = wrapTitle(book.title, book.title.length > 28 ? 13 : 15);
-  const fs = lines.length > 3 ? 17 : 21;
-  const startY = 118 - (lines.length - 1) * (fs * 0.55);
-  const id = "g" + hash(book.slug);
-  const tspans = lines.map((l, i) => `<tspan x="20" y="${startY + i * fs * 1.12}">${esc(l)}</tspan>`).join("");
-  const genre = esc((book.genres && book.genres[0] || "Novel").toUpperCase());
-  return `<svg viewBox="0 0 200 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(book.title)} cover">
-  <defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="${p[0]}"/><stop offset="1" stop-color="${p[1]}"/></linearGradient></defs>
-  <rect width="200" height="300" fill="url(#${id})"/>
-  <circle cx="168" cy="42" r="46" fill="#fff" opacity=".16"/>
-  <circle cx="30" cy="268" r="58" fill="#000" opacity=".05"/>
-  <rect x="20" y="26" width="26" height="3" rx="1.5" fill="${p[2]}" opacity=".55"/>
-  <text x="20" y="46" font-family="Inter,system-ui,sans-serif" font-size="8" letter-spacing="1.6" fill="${p[2]}" opacity=".72">${genre}</text>
-  <text font-family="Fraunces,Georgia,serif" font-weight="600" font-size="${fs}" fill="${p[2]}" letter-spacing="-0.3">${tspans}</text>
-  <text x="20" y="272" font-family="Inter,system-ui,sans-serif" font-size="9" fill="${p[2]}" opacity=".8">${esc(book.author)}</text>
-  </svg>`;
-}
 function coverHTML(book, opts = {}) {
   const pct = progressPct(book);
-  return `<div class="cover">${coverSVG(book)}
+  const eager = opts.eager ? 'eager' : 'lazy';
+  return `<div class="cover"><img src="covers/${book.slug}.webp" alt="${esc(book.title)} by ${esc(book.author)}" width="400" height="600" loading="${eager}" decoding="async">
     ${opts.badge ? `<span class="badge">${esc(opts.badge)}</span>` : ""}
     ${pct > 0 && pct < 99.5 ? `<span class="progress-ring">${Math.round(pct)}%</span>` : ""}
   </div>`;
@@ -142,7 +123,7 @@ async function viewHome() {
 
   app.innerHTML = `<div class="wrap">
     <section class="hero">
-      <a class="hero-cover" href="#/book/${featured.slug}">${coverHTML(featured)}</a>
+      <a class="hero-cover" href="#/book/${featured.slug}">${coverHTML(featured, { eager: true })}</a>
       <div>
         <span class="ch-eyebrow" style="font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--accent);font-weight:700">Featured</span>
         <h1>${esc(featured.title)}</h1>
@@ -217,7 +198,7 @@ async function viewBook(slug) {
     `<li><a href="#/read/${slug}/${i}"><span class="n">${i + 1}</span><span class="t">${esc(t)}</span><span class="n">${p && p.ch === i ? "reading" : ""}</span></a></li>`).join("");
   app.innerHTML = `<div class="wrap">
     <div class="book-head">
-      <div>${coverHTML(book)}</div>
+      <div>${coverHTML(book, { eager: true })}</div>
       <div>
         <h1 class="book-title">${esc(book.title)}</h1>
         <p class="byline muted" style="margin:0">${esc(book.author)} · ${book.year}</p>
